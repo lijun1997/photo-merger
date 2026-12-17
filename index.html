@@ -154,6 +154,41 @@
             font-weight: 600;
         }
 
+        .results-section {
+            margin-bottom: 20px;
+        }
+
+        .results-section p {
+            margin: 8px 0;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .result-link {
+            display: grid;
+            gap: 5px;
+            padding: 8px;
+            border: 1px solid #dfe3f2;
+            border-radius: 8px;
+            color: #5144a4;
+            font-size: 14px;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .result-link img {
+            width: 100%;
+            height: 110px;
+            object-fit: contain;
+            background: #f8f9ff;
+        }
+
         .info-box {
             background: #f0f7ff;
             border-left: 4px solid #667eea;
@@ -412,11 +447,18 @@
             <div class="preview-grid" id="previewGrid"></div>
         </div>
 
+        <div id="resultsSection" class="results-section" style="display: none;">
+            <div class="preview-title">合併結果</div>
+            <p>若自動下載缺少圖片，請點選對應圖片重新下載。</p>
+            <div id="resultsGrid" class="results-grid"></div>
+        </div>
+
         <div class="info-box" id="infoBox">
             📋 合併規則：<br>
             • 先依照片實際長寬比分組，相同比例依上傳順序排列<br>
             • 4 張：2×2 合併，保留照片比例<br>
-            • 2 張：橫向照片左右並排，直向照片上下排列<br>
+            • 2 張：橫向照片左右並排，輸出 3:4；直向照片上下排列，輸出 4:3<br>
+            • 兩張照片置中，剩餘空間為白色<br>
             • 照片等比縮小，不裁切；每種比例都須有雙數張
         </div>
 
@@ -474,7 +516,7 @@
         </div>
 
         <div class="footer">
-            ✨ 支援 iOS • 自動下載合併圖片
+            ✨ 支援 iOS • 保留合併結果供下載
         </div>
     </div>
 
@@ -489,6 +531,8 @@
         const previewSection = document.getElementById('previewSection');
         const fileCountSpan = document.getElementById('fileCount');
         const statusDiv = document.getElementById('status');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsGrid = document.getElementById('resultsGrid');
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
 
@@ -500,6 +544,7 @@
         ].join('-');
 
         let selectedFiles = [];
+        let resultUrls = [];
 
         // 拖拽上傳
         uploadArea.addEventListener('click', () => fileInput.click());
@@ -573,12 +618,24 @@
             }
         });
 
-        clearBtn.addEventListener('click', () => {
+        function clearUploadedFiles() {
             selectedFiles = [];
             fileInput.value = '';
             previewGrid.innerHTML = '';
             previewSection.style.display = 'none';
             mergeBtn.disabled = true;
+        }
+
+        function clearResults() {
+            resultUrls.forEach(url => URL.revokeObjectURL(url));
+            resultUrls = [];
+            resultsGrid.innerHTML = '';
+            resultsSection.style.display = 'none';
+        }
+
+        clearBtn.addEventListener('click', () => {
+            clearUploadedFiles();
+            clearResults();
             statusDiv.classList.remove('show');
         });
 
@@ -653,8 +710,9 @@
                 );
 
                 const groups = groupImagesByRatio(imageInfos);
+                clearResults();
 
-                // 順序下載合併後的圖片（使用延遲確保每次下載完整）
+                // 依序產生下載連結並嘗試自動下載
                 for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
                     const group = groups[groupIndex];
                     const mergedCanvas = await mergeGroup(group, textSettings);
@@ -666,12 +724,8 @@
                     }
                 }
 
-                showStatus(`✅ 成功合併 ${groups.length} 組照片！已自動下載`, 'success');
-                
-                // 自動清空並允許重新上傳
-                setTimeout(() => {
-                    clearBtn.click();
-                }, 2000);
+                showStatus(`✅ 已合併 ${groups.length} 組照片，請確認下載；若有遺漏，可點選下方圖片重新下載。`, 'success');
+                clearUploadedFiles();
             } catch (error) {
                 console.error('合併失敗:', error);
                 showStatus(`❌ ${error.message || '合併失敗，請重試'}`, 'error');
@@ -693,34 +747,56 @@
 
         async function mergeGroup(group, textSettings) {
             const smallest = group.reduce((a, b) => a.width < b.width ? a : b);
-            const scale = group.length === 4
-                ? Math.min(1, 600 / Math.max(smallest.width, smallest.height))
-                : 1;
-            const cellWidth = Math.max(1, Math.round(smallest.width * scale));
-            const cellHeight = Math.max(1, Math.round(smallest.height * scale));
             const columns = group.length === 4 || smallest.width >= smallest.height ? 2 : 1;
             const rows = group.length / columns;
+            let cellWidth, cellHeight;
 
-            canvas.width = cellWidth * columns;
-            canvas.height = cellHeight * rows;
+            if (group.length === 4) {
+                const scale = Math.min(1, 600 / Math.max(smallest.width, smallest.height));
+                cellWidth = Math.max(1, Math.round(smallest.width * scale));
+                cellHeight = Math.max(1, Math.round(smallest.height * scale));
+                canvas.width = cellWidth * columns;
+                canvas.height = cellHeight * rows;
+            } else {
+                const sourceSize = columns === 2 ? smallest.width : smallest.height;
+                const unit = Math.max(1, Math.min(1024, Math.floor(sourceSize * 2 / 3)));
+                canvas.width = (columns === 2 ? 3 : 4) * unit;
+                canvas.height = (columns === 2 ? 4 : 3) * unit;
+                if (columns === 2) {
+                    cellWidth = Math.min(smallest.width, canvas.width / 2);
+                    cellHeight = cellWidth * smallest.height / smallest.width;
+                } else {
+                    cellHeight = Math.min(smallest.height, canvas.height / 2);
+                    cellWidth = cellHeight * smallest.width / smallest.height;
+                }
+            }
+
+            const offsetX = (canvas.width - cellWidth * columns) / 2;
+            const offsetY = (canvas.height - cellHeight * rows) / 2;
+            const positions = group.map((info, index) => ({
+                x: offsetX + (index % columns) * cellWidth,
+                y: offsetY + Math.floor(index / columns) * cellHeight,
+                width: cellWidth,
+                height: cellHeight
+            }));
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             group.forEach((info, index) => {
-                const x = (index % columns) * cellWidth;
-                const y = Math.floor(index / columns) * cellHeight;
-                ctx.drawImage(info.img, x, y, cellWidth, cellHeight);
+                const position = positions[index];
+                ctx.drawImage(info.img, position.x, position.y, position.width, position.height);
             });
 
-            if (textSettings) drawTextOverlay(textSettings, group.length, columns, cellWidth, cellHeight);
+            if (textSettings) drawTextOverlay(textSettings, positions);
             return canvas;
         }
 
-        function drawTextOverlay(settings, count, columns, cellWidth, cellHeight) {
+        function drawTextOverlay(settings, positions) {
             const width = canvas.width;
             const height = canvas.height;
             const shortSide = Math.min(width, height);
-            const sizes = { small: 0.025, medium: 0.035, large: 0.045 };
-            const fontSize = Math.max(1, Math.round(shortSide * sizes[settings.size]));
+            const sizes = { small: 0.03, medium: 0.042, large: 0.054 };
+            const maxFontSize = positions.length === 2 ? positions[0].height * 0.15 : shortSide;
+            const fontSize = Math.max(1, Math.round(Math.min(shortSide * sizes[settings.size], maxFontSize)));
             const margin = Math.max(1, shortSide * 0.025);
 
             ctx.save();
@@ -740,16 +816,17 @@
             }
 
             drawLabel(0, width / 2, margin, 'top', width * 0.9);
-            if (count === 4) {
+            if (positions.length === 4) {
                 drawLabel(1, width / 4, height / 2, 'middle', width * 0.45);
                 drawLabel(2, width * 3 / 4, height / 2, 'middle', width * 0.45);
                 drawLabel(3, width / 2, height / 4, 'middle', width * 0.45);
                 drawLabel(4, width / 2, height * 3 / 4, 'middle', width * 0.45);
             } else {
                 for (let i = 0; i < 2; i++) {
-                    const x = (i % columns + 0.5) * cellWidth;
-                    const y = (Math.floor(i / columns) + 1) * cellHeight - margin;
-                    drawLabel(i + 1, x, y, 'bottom', cellWidth * 0.9);
+                    const position = positions[i];
+                    const x = position.x + position.width / 2;
+                    const y = position.y + position.height - Math.min(margin, position.height * 0.1);
+                    drawLabel(i + 1, x, y, 'bottom', position.width * 0.9);
                 }
             }
             ctx.restore();
@@ -770,21 +847,28 @@
 
                 canvasElement.toBlob((blob) => {
                     try {
+                        if (!blob) {
+                            throw new Error('無法產生圖片檔案，請重試');
+                        }
                         const url = URL.createObjectURL(blob);
+                        resultUrls.push(url);
                         const a = document.createElement('a');
                         a.href = url;
                         a.download = filename;
-                        document.body.appendChild(a);
+                        a.className = 'result-link';
+
+                        const preview = document.createElement('img');
+                        preview.src = url;
+                        preview.alt = `第 ${groupIndex} 組合併照片`;
+                        const label = document.createElement('span');
+                        label.textContent = `下載第 ${groupIndex} 張`;
+                        a.appendChild(preview);
+                        a.appendChild(label);
+                        resultsGrid.appendChild(a);
+                        resultsSection.style.display = 'block';
                         
-                        // 觸發點擊
                         a.click();
-                        
-                        // 清理資源
-                        setTimeout(() => {
-                            document.body.removeChild(a);
-                            URL.revokeObjectURL(url);
-                            resolve();
-                        }, 100);
+                        resolve();
                     } catch (error) {
                         reject(error);
                     }
