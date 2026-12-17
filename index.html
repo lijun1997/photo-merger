@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="照片合併工具">
+    <title>照片合併工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover,
+        .upload-area.drag-over {
+            border-color: #764ba2;
+            background: #f0f1ff;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 13px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .preview-section {
+            margin-bottom: 20px;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: #eee;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .preview-remove:active {
+            background: rgba(255, 0, 0, 1);
+        }
+
+        .preview-index {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-merge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-merge:active {
+            transform: scale(0.98);
+        }
+
+        .btn-merge:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-clear:active {
+            background: #e0e0e0;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.processing {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(8, 66, 152, 0.3);
+            border-top-color: #084298;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .file-count {
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 15px;
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .upload-area {
+                padding: 30px 15px;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        canvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ 照片合併工具</h1>
+        <p class="subtitle">寵物保母必備 • 快速整理照片</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">點擊或拖拽上傳照片</div>
+            <div class="upload-hint">支援 JPG、PNG、HEIC 等格式</div>
+            <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div id="previewSection" class="preview-section" style="display: none;">
+            <div class="preview-title">已上傳 <span id="fileCount">0</span> 張</div>
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+
+        <div class="info-box" id="infoBox">
+            📋 合併規則：<br>
+            • 2 張：合併成 2×1<br>
+            • 4 張：合併成 2×2<br>
+            • 6-8 張：分組合併 (每組 4 或 2 張)<br>
+            ⚠️  必須是雙數張數 (2, 4, 6, 8...)
+        </div>
+
+        <div class="button-group">
+            <button class="btn-merge" id="mergeBtn" disabled>開始合併</button>
+            <button class="btn-clear" id="clearBtn">清空</button>
+        </div>
+
+        <div class="footer">
+            ✨ 支援 iOS • 自動下載合併圖片
+        </div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const previewGrid = document.getElementById('previewGrid');
+        const previewSection = document.getElementById('previewSection');
+        const fileCountSpan = document.getElementById('fileCount');
+        const statusDiv = document.getElementById('status');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let selectedFiles = [];
+
+        // 拖拽上傳
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // 文件選擇
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            const newFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+            
+            if (newFiles.length === 0) {
+                showStatus('請選擇圖片文件', 'error');
+                return;
+            }
+
+            // 檢查是否為雙數
+            if (newFiles.length % 2 !== 0) {
+                showStatus(`❌ 只能上傳雙數張數！您上傳了 ${newFiles.length} 張（奇數），請上傳 ${newFiles.length - 1} 或 ${newFiles.length + 1} 張`, 'error');
+                return;
+            }
+
+            selectedFiles = newFiles;
+            updatePreview();
+            mergeBtn.disabled = false;
+        }
+
+        function updatePreview() {
+            previewGrid.innerHTML = '';
+            fileCountSpan.textContent = selectedFiles.length;
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const item = document.createElement('div');
+                    item.className = 'preview-item';
+                    item.innerHTML = `
+                        <img src="${e.target.result}" alt="preview">
+                        <span class="preview-index">${index + 1}</span>
+                        <button class="preview-remove" data-index="${index}">✕</button>
+                    `;
+                    previewGrid.appendChild(item);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            if (selectedFiles.length > 0) {
+                previewSection.style.display = 'block';
+            }
+
+            // 移除按鈕事件
+            previewGrid.addEventListener('click', (e) => {
+                if (e.target.classList.contains('preview-remove')) {
+                    const index = parseInt(e.target.dataset.index);
+                    selectedFiles.splice(index, 1);
+                    updatePreview();
+                    if (selectedFiles.length === 0) {
+                        previewSection.style.display = 'none';
+                        mergeBtn.disabled = true;
+                    }
+                }
+            });
+        }
+
+        clearBtn.addEventListener('click', () => {
+            selectedFiles = [];
+            fileInput.value = '';
+            previewGrid.innerHTML = '';
+            previewSection.style.display = 'none';
+            mergeBtn.disabled = true;
+            statusDiv.classList.remove('show');
+        });
+
+        mergeBtn.addEventListener('click', mergePhotos);
+
+        function showStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status show ${type}`;
+            if (type === 'processing') {
+                statusDiv.innerHTML = `<span class="loading-spinner"></span>${message}`;
+            }
+        }
+
+        // 獲取圖片方向
+        async function getImageOrientation(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const isPortrait = img.height > img.width;
+                        resolve({
+                            img: img,
+                            isPortrait: isPortrait,
+                            width: img.width,
+                            height: img.height
+                        });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function mergePhotos() {
+            if (selectedFiles.length === 0) return;
+
+            showStatus('處理中...', 'processing');
+
+            try {
+                const imageInfos = await Promise.all(
+                    selectedFiles.map(file => getImageOrientation(file))
+                );
+
+                // 分組合併（4張為主，不足4張則2張為一組）
+                const groups = [];
+                let i = 0;
+                while (i < imageInfos.length) {
+                    // 優先組 4 張
+                    if (imageInfos.length - i >= 4) {
+                        groups.push(imageInfos.slice(i, i + 4));
+                        i += 4;
+                    }
+                    // 不足 4 張，組 2 張
+                    else if (imageInfos.length - i === 2) {
+                        groups.push(imageInfos.slice(i, i + 2));
+                        i += 2;
+                    }
+                    // 其他情況不應該發生（因為已驗證是雙數）
+                    else {
+                        break;
+                    }
+                }
+
+                // 順序下載合併後的圖片（使用延遲確保每次下載完整）
+                for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
+                    const group = groups[groupIndex];
+                    const mergedCanvas = await mergeGroup(group);
+                    await downloadImage(mergedCanvas, groupIndex + 1);
+                    
+                    // 每組之間短暫延遲，避免下載衝突
+                    if (groupIndex < groups.length - 1) {
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                    }
+                }
+
+                showStatus(`✅ 成功合併 ${groups.length} 組照片！已自動下載`, 'success');
+                
+                // 自動清空並允許重新上傳
+                setTimeout(() => {
+                    clearBtn.click();
+                }, 2000);
+            } catch (error) {
+                console.error('合併失敗:', error);
+                showStatus('❌ 合併失敗，請重試', 'error');
+            }
+        }
+
+        async function mergeGroup(group) {
+            // 2張特殊處理：根據照片尺寸動態計算輸出大小，不留空白
+            if (group.length === 2) {
+                return await mergeTwo(group);
+            }
+            
+            // 4張及以上：使用標準1200×1200格式
+            const outputSize = 1200;
+            const cellSize = outputSize / 2;
+
+            canvas.width = outputSize;
+            canvas.height = outputSize;
+
+            // 填充白色背景
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, outputSize, outputSize);
+
+            const positions = [
+                { x: 0, y: 0, width: cellSize, height: cellSize },      // 左上
+                { x: cellSize, y: 0, width: cellSize, height: cellSize }, // 右上
+                { x: 0, y: cellSize, width: cellSize, height: cellSize }, // 左下
+                { x: cellSize, y: cellSize, width: cellSize, height: cellSize } // 右下
+            ];
+
+            // 4 張，2×2 排列
+            for (let i = 0; i < 4; i++) {
+                await drawImageInCell(group[i].img, positions[i]);
+            }
+
+            return canvas;
+        }
+
+        async function mergeTwo(group) {
+            // 2張照片：根據實際尺寸合併，左右併排，不留空白
+            const img1 = group[0].img;
+            const img2 = group[1].img;
+            
+            // 計算兩張照片的高度（使用較小的高度作為基準，保持比例）
+            const height = Math.max(img1.naturalHeight, img2.naturalHeight);
+            
+            // 根據高度和原始寬高比計算寬度
+            const width1 = Math.round(height * (img1.naturalWidth / img1.naturalHeight));
+            const width2 = Math.round(height * (img2.naturalWidth / img2.naturalHeight));
+            const totalWidth = width1 + width2;
+
+            canvas.width = totalWidth;
+            canvas.height = height;
+
+            // 無白色背景直接繪製
+            // 繪製第一張照片（不裁剪，直接縮放至高度）
+            ctx.drawImage(img1, 0, 0, width1, height);
+            
+            // 繪製第二張照片（不裁剪，直接縮放至高度）
+            ctx.drawImage(img2, width1, 0, width2, height);
+
+            return canvas;
+        }
+
+        function drawImageInCell(img, cell) {
+            return new Promise((resolve) => {
+                const imgWidth = img.naturalWidth;
+                const imgHeight = img.naturalHeight;
+                const imgAspect = imgWidth / imgHeight;
+                const cellAspect = cell.width / cell.height;
+
+                let sourceX = 0, sourceY = 0, sourceWidth = imgWidth, sourceHeight = imgHeight;
+
+                // 裁剪圖片到與 cell 相同的長寬比，然後完全填滿 cell
+                if (imgAspect > cellAspect) {
+                    // 圖片較寬，裁剪寬度
+                    sourceWidth = imgHeight * cellAspect;
+                    sourceX = (imgWidth - sourceWidth) / 2;
+                } else {
+                    // 圖片較窄，裁剪高度
+                    sourceHeight = imgWidth / cellAspect;
+                    sourceY = (imgHeight - sourceHeight) / 2;
+                }
+
+                // 將裁剪後的圖片完全填滿 cell
+                ctx.drawImage(img, sourceX, sourceY, sourceWidth, sourceHeight, 
+                              cell.x, cell.y, cell.width, cell.height);
+                resolve();
+            });
+        }
+
+        function downloadImage(canvasElement, groupIndex) {
+            return new Promise((resolve, reject) => {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const fileIndex = String(groupIndex).padStart(3, '0');
+
+                const filename = `${year}${month}${day}_${hours}${minutes}${seconds}_${fileIndex}.jpg`;
+
+                canvasElement.toBlob((blob) => {
+                    try {
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        
+                        // 觸發點擊
+                        a.click();
+                        
+                        // 清理資源
+                        setTimeout(() => {
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                            resolve();
+                        }, 100);
+                    } catch (error) {
+                        reject(error);
+                    }
+                }, 'image/jpeg', 0.95);
+            });
+        }
+    </script>
+</body>
+</html>
