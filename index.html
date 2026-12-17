@@ -165,6 +165,108 @@
             line-height: 1.6;
         }
 
+        .text-settings {
+            border: 1px solid #dfe3f2;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .text-settings legend {
+            color: #333;
+            font-weight: 600;
+            padding: 0 5px;
+        }
+
+        .text-setting {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .text-setting-pair {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .text-setting label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .text-setting input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .text-setting input[type="text"],
+        .text-options select {
+            width: 100%;
+            min-width: 0;
+            padding: 9px;
+            border: 1px solid #ccd1e0;
+            border-radius: 7px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .text-options {
+            display: grid;
+            gap: 10px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .text-options label {
+            display: grid;
+            gap: 5px;
+        }
+
+        .color-options {
+            border: 0;
+            min-width: 0;
+        }
+
+        .text-settings .color-options legend {
+            font-size: 14px;
+            font-weight: normal;
+            padding: 0;
+            margin-bottom: 5px;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+        }
+
+        .text-options .color-grid label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 0;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .color-grid input {
+            accent-color: #667eea;
+        }
+
+        .color-swatch {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #999;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
         .button-group {
             display: flex;
             gap: 10px;
@@ -312,11 +414,59 @@
 
         <div class="info-box" id="infoBox">
             📋 合併規則：<br>
-            • 2 張：合併成 2×1<br>
-            • 4 張：合併成 2×2<br>
-            • 6-8 張：分組合併 (每組 4 或 2 張)<br>
-            ⚠️  必須是雙數張數 (2, 4, 6, 8...)
+            • 先依照片實際長寬比分組，相同比例依上傳順序排列<br>
+            • 4 張：2×2 合併，保留照片比例<br>
+            • 2 張：橫向照片左右並排，直向照片上下排列<br>
+            • 照片等比縮小，不裁切；每種比例都須有雙數張
         </div>
+
+        <fieldset class="text-settings">
+            <legend>文字套印設定</legend>
+            <div class="text-setting">
+                <label for="showDate"><input type="checkbox" id="showDate"> 日期（圖片上方）</label>
+                <input type="text" id="dateText" aria-label="日期文字">
+            </div>
+            <div class="text-setting-pair">
+                <div class="text-setting">
+                    <label for="showLeft"><input type="checkbox" id="showLeft"> 左側／第一張照片</label>
+                    <input type="text" id="leftText" value="before" aria-label="左側或第一張照片文字">
+                </div>
+                <div class="text-setting">
+                    <label for="showRight"><input type="checkbox" id="showRight"> 右側／第二張照片</label>
+                    <input type="text" id="rightText" value="after" aria-label="右側或第二張照片文字">
+                </div>
+            </div>
+            <div class="text-setting-pair">
+                <div class="text-setting">
+                    <label for="showTop"><input type="checkbox" id="showTop"> 上方（僅四張照片）</label>
+                    <input type="text" id="topText" value="before" aria-label="上方照片文字">
+                </div>
+                <div class="text-setting">
+                    <label for="showBottom"><input type="checkbox" id="showBottom"> 下方（僅四張照片）</label>
+                    <input type="text" id="bottomText" value="after" aria-label="下方照片文字">
+                </div>
+            </div>
+            <div class="text-options">
+                <label for="textSize">文字大小
+                    <select id="textSize">
+                        <option value="small">小</option>
+                        <option value="medium" selected>中</option>
+                        <option value="large">大</option>
+                    </select>
+                </label>
+                <fieldset class="color-options">
+                    <legend>文字顏色</legend>
+                    <div class="color-grid">
+                        <label><input type="radio" name="textColor" value="#ffffff" checked><span class="color-swatch" style="background: #ffffff"></span>白色</label>
+                        <label><input type="radio" name="textColor" value="#000000"><span class="color-swatch" style="background: #000000"></span>黑色</label>
+                        <label><input type="radio" name="textColor" value="#ff0000"><span class="color-swatch" style="background: #ff0000"></span>紅色</label>
+                        <label><input type="radio" name="textColor" value="#ffff00"><span class="color-swatch" style="background: #ffff00"></span>黃色</label>
+                        <label><input type="radio" name="textColor" value="#0000ff"><span class="color-swatch" style="background: #0000ff"></span>藍色</label>
+                        <label><input type="radio" name="textColor" value="#008000"><span class="color-swatch" style="background: #008000"></span>綠色</label>
+                    </div>
+                </fieldset>
+            </div>
+        </fieldset>
 
         <div class="button-group">
             <button class="btn-merge" id="mergeBtn" disabled>開始合併</button>
@@ -341,6 +491,13 @@
         const statusDiv = document.getElementById('status');
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
+
+        const today = new Date();
+        document.getElementById('dateText').value = [
+            today.getFullYear(),
+            String(today.getMonth() + 1).padStart(2, '0'),
+            String(today.getDate()).padStart(2, '0')
+        ].join('-');
 
         let selectedFiles = [];
 
@@ -381,6 +538,7 @@
             selectedFiles = newFiles;
             updatePreview();
             mergeBtn.disabled = false;
+            statusDiv.classList.remove('show');
         }
 
         function updatePreview() {
@@ -388,37 +546,32 @@
             fileCountSpan.textContent = selectedFiles.length;
 
             selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                item.innerHTML = `
+                    <img alt="preview">
+                    <span class="preview-index">${index + 1}</span>
+                    <button class="preview-remove" data-index="${index}">✕</button>
+                `;
+                previewGrid.appendChild(item);
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    const item = document.createElement('div');
-                    item.className = 'preview-item';
-                    item.innerHTML = `
-                        <img src="${e.target.result}" alt="preview">
-                        <span class="preview-index">${index + 1}</span>
-                        <button class="preview-remove" data-index="${index}">✕</button>
-                    `;
-                    previewGrid.appendChild(item);
+                    item.querySelector('img').src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             });
 
-            if (selectedFiles.length > 0) {
-                previewSection.style.display = 'block';
-            }
-
-            // 移除按鈕事件
-            previewGrid.addEventListener('click', (e) => {
-                if (e.target.classList.contains('preview-remove')) {
-                    const index = parseInt(e.target.dataset.index);
-                    selectedFiles.splice(index, 1);
-                    updatePreview();
-                    if (selectedFiles.length === 0) {
-                        previewSection.style.display = 'none';
-                        mergeBtn.disabled = true;
-                    }
-                }
-            });
+            previewSection.style.display = selectedFiles.length > 0 ? 'block' : 'none';
+            mergeBtn.disabled = selectedFiles.length === 0;
         }
+
+        previewGrid.addEventListener('click', (e) => {
+            if (e.target.classList.contains('preview-remove')) {
+                const index = parseInt(e.target.dataset.index, 10);
+                selectedFiles.splice(index, 1);
+                updatePreview();
+            }
+        });
 
         clearBtn.addEventListener('click', () => {
             selectedFiles = [];
@@ -439,30 +592,59 @@
             }
         }
 
-        // 獲取圖片方向
         async function getImageOrientation(file) {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 const reader = new FileReader();
+                reader.onerror = () => reject(new Error(`無法讀取照片：${file.name}`));
                 reader.onload = (e) => {
                     const img = new Image();
                     img.onload = () => {
-                        const isPortrait = img.height > img.width;
                         resolve({
                             img: img,
-                            isPortrait: isPortrait,
-                            width: img.width,
-                            height: img.height
+                            width: img.naturalWidth,
+                            height: img.naturalHeight
                         });
                     };
+                    img.onerror = () => reject(new Error(`無法開啟照片：${file.name}`));
                     img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             });
         }
 
+        function groupImagesByRatio(imageInfos) {
+            const ratios = new Map();
+            for (const info of imageInfos) {
+                let width = info.width;
+                let height = info.height;
+                while (height !== 0) {
+                    [width, height] = [height, width % height];
+                }
+                const ratio = `${info.width / width}:${info.height / width}`;
+                if (!ratios.has(ratio)) ratios.set(ratio, []);
+                ratios.get(ratio).push(info);
+            }
+
+            const incomplete = Array.from(ratios)
+                .filter(([, images]) => images.length % 2 !== 0)
+                .map(([ratio, images]) => `${ratio}（${images.length} 張）`);
+            if (incomplete.length > 0) {
+                throw new Error(`以下比例的照片不是雙數：${incomplete.join('、')}。請移除照片或重新選擇照片。`);
+            }
+
+            const groups = [];
+            for (const images of ratios.values()) {
+                for (let i = 0; i < images.length; i += 4) {
+                    groups.push(images.slice(i, i + 4));
+                }
+            }
+            return groups;
+        }
+
         async function mergePhotos() {
             if (selectedFiles.length === 0) return;
 
+            const textSettings = getTextSettings();
             showStatus('處理中...', 'processing');
 
             try {
@@ -470,30 +652,12 @@
                     selectedFiles.map(file => getImageOrientation(file))
                 );
 
-                // 分組合併（4張為主，不足4張則2張為一組）
-                const groups = [];
-                let i = 0;
-                while (i < imageInfos.length) {
-                    // 優先組 4 張
-                    if (imageInfos.length - i >= 4) {
-                        groups.push(imageInfos.slice(i, i + 4));
-                        i += 4;
-                    }
-                    // 不足 4 張，組 2 張
-                    else if (imageInfos.length - i === 2) {
-                        groups.push(imageInfos.slice(i, i + 2));
-                        i += 2;
-                    }
-                    // 其他情況不應該發生（因為已驗證是雙數）
-                    else {
-                        break;
-                    }
-                }
+                const groups = groupImagesByRatio(imageInfos);
 
                 // 順序下載合併後的圖片（使用延遲確保每次下載完整）
                 for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
                     const group = groups[groupIndex];
-                    const mergedCanvas = await mergeGroup(group);
+                    const mergedCanvas = await mergeGroup(group, textSettings);
                     await downloadImage(mergedCanvas, groupIndex + 1);
                     
                     // 每組之間短暫延遲，避免下載衝突
@@ -510,93 +674,85 @@
                 }, 2000);
             } catch (error) {
                 console.error('合併失敗:', error);
-                showStatus('❌ 合併失敗，請重試', 'error');
+                showStatus(`❌ ${error.message || '合併失敗，請重試'}`, 'error');
             }
         }
 
-        async function mergeGroup(group) {
-            // 2張特殊處理：根據照片尺寸動態計算輸出大小，不留空白
-            if (group.length === 2) {
-                return await mergeTwo(group);
-            }
-            
-            // 4張及以上：使用標準1200×1200格式
-            const outputSize = 1200;
-            const cellSize = outputSize / 2;
+        function getTextSettings() {
+            const fields = ['Date', 'Left', 'Right', 'Top', 'Bottom'];
+            const labels = fields.map(field => ({
+                enabled: document.getElementById(`show${field}`).checked,
+                text: document.getElementById(`${field.toLowerCase()}Text`).value.trim()
+            }));
+            return {
+                labels: labels,
+                size: document.getElementById('textSize').value,
+                color: document.querySelector('input[name="textColor"]:checked').value
+            };
+        }
 
-            canvas.width = outputSize;
-            canvas.height = outputSize;
+        async function mergeGroup(group, textSettings) {
+            const smallest = group.reduce((a, b) => a.width < b.width ? a : b);
+            const scale = group.length === 4
+                ? Math.min(1, 600 / Math.max(smallest.width, smallest.height))
+                : 1;
+            const cellWidth = Math.max(1, Math.round(smallest.width * scale));
+            const cellHeight = Math.max(1, Math.round(smallest.height * scale));
+            const columns = group.length === 4 || smallest.width >= smallest.height ? 2 : 1;
+            const rows = group.length / columns;
 
-            // 填充白色背景
+            canvas.width = cellWidth * columns;
+            canvas.height = cellHeight * rows;
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, outputSize, outputSize);
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            group.forEach((info, index) => {
+                const x = (index % columns) * cellWidth;
+                const y = Math.floor(index / columns) * cellHeight;
+                ctx.drawImage(info.img, x, y, cellWidth, cellHeight);
+            });
 
-            const positions = [
-                { x: 0, y: 0, width: cellSize, height: cellSize },      // 左上
-                { x: cellSize, y: 0, width: cellSize, height: cellSize }, // 右上
-                { x: 0, y: cellSize, width: cellSize, height: cellSize }, // 左下
-                { x: cellSize, y: cellSize, width: cellSize, height: cellSize } // 右下
-            ];
+            if (textSettings) drawTextOverlay(textSettings, group.length, columns, cellWidth, cellHeight);
+            return canvas;
+        }
 
-            // 4 張，2×2 排列
-            for (let i = 0; i < 4; i++) {
-                await drawImageInCell(group[i].img, positions[i]);
+        function drawTextOverlay(settings, count, columns, cellWidth, cellHeight) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const shortSide = Math.min(width, height);
+            const sizes = { small: 0.025, medium: 0.035, large: 0.045 };
+            const fontSize = Math.max(1, Math.round(shortSide * sizes[settings.size]));
+            const margin = Math.max(1, shortSide * 0.025);
+
+            ctx.save();
+            ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = Math.max(1, fontSize * 0.12);
+            ctx.fillStyle = settings.color;
+            ctx.strokeStyle = settings.color === '#000000' ? '#ffffff' : '#000000';
+
+            function drawLabel(index, x, y, baseline, maxWidth) {
+                const label = settings.labels[index];
+                if (!label.enabled || !label.text) return;
+                ctx.textBaseline = baseline;
+                ctx.strokeText(label.text, x, y, maxWidth);
+                ctx.fillText(label.text, x, y, maxWidth);
             }
 
-            return canvas;
-        }
-
-        async function mergeTwo(group) {
-            // 2張照片：根據實際尺寸合併，左右併排，不留空白
-            const img1 = group[0].img;
-            const img2 = group[1].img;
-            
-            // 計算兩張照片的高度（使用較小的高度作為基準，保持比例）
-            const height = Math.max(img1.naturalHeight, img2.naturalHeight);
-            
-            // 根據高度和原始寬高比計算寬度
-            const width1 = Math.round(height * (img1.naturalWidth / img1.naturalHeight));
-            const width2 = Math.round(height * (img2.naturalWidth / img2.naturalHeight));
-            const totalWidth = width1 + width2;
-
-            canvas.width = totalWidth;
-            canvas.height = height;
-
-            // 無白色背景直接繪製
-            // 繪製第一張照片（不裁剪，直接縮放至高度）
-            ctx.drawImage(img1, 0, 0, width1, height);
-            
-            // 繪製第二張照片（不裁剪，直接縮放至高度）
-            ctx.drawImage(img2, width1, 0, width2, height);
-
-            return canvas;
-        }
-
-        function drawImageInCell(img, cell) {
-            return new Promise((resolve) => {
-                const imgWidth = img.naturalWidth;
-                const imgHeight = img.naturalHeight;
-                const imgAspect = imgWidth / imgHeight;
-                const cellAspect = cell.width / cell.height;
-
-                let sourceX = 0, sourceY = 0, sourceWidth = imgWidth, sourceHeight = imgHeight;
-
-                // 裁剪圖片到與 cell 相同的長寬比，然後完全填滿 cell
-                if (imgAspect > cellAspect) {
-                    // 圖片較寬，裁剪寬度
-                    sourceWidth = imgHeight * cellAspect;
-                    sourceX = (imgWidth - sourceWidth) / 2;
-                } else {
-                    // 圖片較窄，裁剪高度
-                    sourceHeight = imgWidth / cellAspect;
-                    sourceY = (imgHeight - sourceHeight) / 2;
+            drawLabel(0, width / 2, margin, 'top', width * 0.9);
+            if (count === 4) {
+                drawLabel(1, width / 4, height / 2, 'middle', width * 0.45);
+                drawLabel(2, width * 3 / 4, height / 2, 'middle', width * 0.45);
+                drawLabel(3, width / 2, height / 4, 'middle', width * 0.45);
+                drawLabel(4, width / 2, height * 3 / 4, 'middle', width * 0.45);
+            } else {
+                for (let i = 0; i < 2; i++) {
+                    const x = (i % columns + 0.5) * cellWidth;
+                    const y = (Math.floor(i / columns) + 1) * cellHeight - margin;
+                    drawLabel(i + 1, x, y, 'bottom', cellWidth * 0.9);
                 }
-
-                // 將裁剪後的圖片完全填滿 cell
-                ctx.drawImage(img, sourceX, sourceY, sourceWidth, sourceHeight, 
-                              cell.x, cell.y, cell.width, cell.height);
-                resolve();
-            });
+            }
+            ctx.restore();
         }
 
         function downloadImage(canvasElement, groupIndex) {
